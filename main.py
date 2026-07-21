@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Simple Python To-Do List Application
-Features: Add, View, Complete, Delete tasks with JSON persistence
+Features: Add, View, Complete, Edit, Delete tasks with JSON persistence
 """
 
 import json
@@ -99,6 +99,29 @@ def delete_task(tasks):
         print("Invalid input. Please enter a number.")
 
 
+def edit_task(tasks):
+    """Edit an existing task's title."""
+    view_tasks(tasks)
+    if not tasks:
+        return
+
+    try:
+        task_id = int(input("\nEnter task ID to edit: "))
+        for task in tasks:
+            if task["id"] == task_id:
+                new_title = input(f"Enter new title (current: '{task['title']}'): ").strip()
+                if not new_title:
+                    print("Task title cannot be empty. Edit cancelled.")
+                    return
+                task["title"] = new_title
+                save_tasks(tasks)
+                print(f"Task ID {task_id} updated to '{new_title}'!")
+                return
+        print(f"Task with ID {task_id} not found.")
+    except ValueError:
+        print("Invalid input. Please enter a number.")
+
+
 def main():
     """Main application loop."""
     tasks = load_tasks()
@@ -110,11 +133,12 @@ def main():
         print("1. Add Task")
         print("2. View Tasks")
         print("3. Mark Task as Complete")
-        print("4. Delete Task")
-        print("5. Exit")
+        print("4. Edit Task")
+        print("5. Delete Task")
+        print("6. Exit")
         print("=" * 40)
 
-        choice = input("Choose an option (1-5): ").strip()
+        choice = input("Choose an option (1-6): ").strip()
 
         if choice == "1":
             add_task(tasks)
@@ -123,12 +147,14 @@ def main():
         elif choice == "3":
             complete_task(tasks)
         elif choice == "4":
-            delete_task(tasks)
+            edit_task(tasks)
         elif choice == "5":
+            delete_task(tasks)
+        elif choice == "6":
             print("Goodbye!")
             break
         else:
-            print("Invalid choice. Please enter a number between 1 and 5.")
+            print("Invalid choice. Please enter a number between 1 and 6.")
 
 
 if __name__ == "__main__":
